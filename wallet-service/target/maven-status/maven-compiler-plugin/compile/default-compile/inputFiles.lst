@@ -1,0 +1,12 @@
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\application\usecases\ProcessPaymentCreatedUseCase.java
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\domain\model\WalletTransactionType.java
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\domain\models\WalletTransactionType.java
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\domain\ports\out\WalletEventPublisherPort.java
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\infrastructure\adapters\in\messaging\PaymentCreatedConsumer.java
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\infrastructure\adapters\out\messaging\KafkaWalletEventPublisher.java
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\infrastructure\adapters\out\persistence\WalletEntity.java
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\infrastructure\adapters\out\persistence\WalletRepository.java
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\infrastructure\adapters\out\persistence\WalletTransactionEntity.java
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\infrastructure\adapters\out\persistence\WalletTransactionRepository.java
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\infrastructure\config\KafkaConfig.java
+C:\Users\PC\OneDrive\Desktop\Practice\monnet-challenge\wallet-service\src\main\java\com\monnet\wallet\WalletApplication.java

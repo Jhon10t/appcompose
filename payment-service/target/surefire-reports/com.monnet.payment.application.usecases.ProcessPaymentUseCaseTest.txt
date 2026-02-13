@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.monnet.payment.application.usecases.ProcessPaymentUseCaseTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.464 s -- in com.monnet.payment.application.usecases.ProcessPaymentUseCaseTest

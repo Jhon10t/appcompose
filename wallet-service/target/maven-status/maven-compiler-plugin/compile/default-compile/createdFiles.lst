@@ -1,0 +1,11 @@
+com\monnet\wallet\infrastructure\adapters\out\persistence\WalletTransactionRepository.class
+com\monnet\wallet\infrastructure\adapters\in\messaging\PaymentCreatedConsumer.class
+com\monnet\wallet\application\usecases\ProcessPaymentCreatedUseCase.class
+com\monnet\wallet\infrastructure\config\KafkaConfig.class
+com\monnet\wallet\infrastructure\adapters\out\persistence\WalletRepository.class
+com\monnet\wallet\infrastructure\adapters\out\persistence\WalletTransactionEntity.class
+com\monnet\wallet\domain\ports\out\WalletEventPublisherPort.class
+com\monnet\wallet\WalletApplication.class
+com\monnet\wallet\domain\models\WalletTransactionType.class
+com\monnet\wallet\infrastructure\adapters\out\messaging\KafkaWalletEventPublisher.class
+com\monnet\wallet\infrastructure\adapters\out\persistence\WalletEntity.class

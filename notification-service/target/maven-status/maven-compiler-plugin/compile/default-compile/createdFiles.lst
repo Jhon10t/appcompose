@@ -1,0 +1,3 @@
+com\monnet\notification\NotificationApplication.class
+com\monnet\notification\infrastructure\adapters\in\messaging\PaymentNotificationConsumer.class
+com\monnet\notification\infrastructure\config\KafkaConfig.class

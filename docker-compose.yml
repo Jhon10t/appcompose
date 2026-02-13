@@ -1,0 +1,166 @@
+# Orquestador de infraestructura
+
+services:
+  # --- BASE DE DATOS (POSTGRESQL) ---
+  # Crea payment_db y wallet_db automáticamente mediante el script init-db.sql
+  postgres:
+    image: postgres:15-alpine
+    container_name: monnet-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    volumes:
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d payment_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- CACHÉ E IDEMPOTENCIA (REDIS) ---
+  # Fundamental para el bloqueo distribuido de transacciones duplicadas
+  redis:
+    image: redis:7-alpine
+    container_name: monnet-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- MENSAJERÍA (KAFKA + ZOOKEEPER) ---
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: monnet-zookeeper
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: monnet-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    depends_on:
+      - zookeeper
+
+  # --- INTERFAZ VISUAL PARA KAFKA (OPCIONAL PRO) ---
+  # Para que el evaluador vea los eventos de pago en tiempo real
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: monnet-kafka-ui
+    ports:
+      - "8084:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  # --- MOCK FX SERVICE (SIMULADOR DE TASAS) ---
+  # Devuelve la tasa USD/PEN para la conversión regional
+  fx-mock:
+    image: node:18-alpine
+    container_name: monnet-fx-mock
+    ports:
+      - "8083:8083"
+    command: >
+      node -e "const http = require('http');
+      http.createServer((req, res) => {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ pair: 'USD/PEN', rate: 3.75, timestamp: new Date() }));
+      }).listen(8083);"
+
+  # --- PAYMENT SERVICE ---
+  payment-service:
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
+    container_name: monnet-payment-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_R2DBC_URL: r2dbc:postgresql://postgres:5432/payment_db
+      SPRING_R2DBC_USERNAME: user
+      SPRING_R2DBC_PASSWORD: password
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      APP_FX_BASE_URL: http://fx-mock:8083
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  # --- WALLET SERVICE ---
+  wallet-service:
+    build:
+      context: .
+      dockerfile: wallet-service/Dockerfile
+    container_name: monnet-wallet-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_R2DBC_URL: r2dbc:postgresql://postgres:5432/wallet_db
+      SPRING_R2DBC_USERNAME: user
+      SPRING_R2DBC_PASSWORD: password
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  # --- GATEWAY SERVICE ---
+  gateway-service:
+    build:
+      context: .
+      dockerfile: gateway-service/Dockerfile
+    container_name: monnet-gateway-service
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # --- NOTIFICATION SERVICE ---
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification-service/Dockerfile
+    container_name: monnet-notification-service
+    ports:
+      - "8090:8090"
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+networks:
+  default:
+    name: monnet-network
