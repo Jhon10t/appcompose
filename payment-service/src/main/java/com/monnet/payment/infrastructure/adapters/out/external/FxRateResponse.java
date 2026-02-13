@@ -1,7 +1,6 @@
 package com.monnet.payment.infrastructure.adapters.out.external;
 
-public record FxRateResponse(
-        String pair,
-        double rate,
-        String timestamp
-) {}
+/**
+ * DTO for FX rate response from external service.
+ */
+public record FxRateResponse(String pair, Double rate, String timestamp) {}

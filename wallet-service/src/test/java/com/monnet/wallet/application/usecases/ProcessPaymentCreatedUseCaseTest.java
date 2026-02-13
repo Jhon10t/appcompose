@@ -29,13 +29,15 @@ class ProcessPaymentCreatedUseCaseTest {
         useCase = new ProcessPaymentCreatedUseCase(walletRepository, transactionRepository, eventPublisherPort);
     }
 
+
+
     @Test
     void shouldRejectWhenWalletNotFound() {
         PaymentEvent event = sampleEvent(new BigDecimal("10.00"));
-        Mockito.when(walletRepository.findByClientId(event.clientId())).
-                thenReturn(Mono.empty());
-        Mockito.when(eventPublisherPort.publishPaymentRejected(event)).
-                thenReturn(Mono.empty());
+        Mockito.when(walletRepository.findByClientId(event.clientId()))
+                .thenReturn(Mono.empty());
+        Mockito.when(eventPublisherPort.publishPaymentRejected(event))
+                .thenReturn(Mono.empty());
 
         StepVerifier.create(useCase.execute(event))
                 .verifyComplete();
@@ -48,10 +50,10 @@ class ProcessPaymentCreatedUseCaseTest {
     void shouldRejectWhenInsufficientBalance() {
         PaymentEvent event = sampleEvent(new BigDecimal("1000.00"));
         WalletEntity wallet = new WalletEntity(UUID.randomUUID(), event.clientId(), new BigDecimal("100.00"), Instant.now());
-        Mockito.when(walletRepository.findByClientId(event.clientId())).
-                thenReturn(Mono.just(wallet));
-        Mockito.when(eventPublisherPort.publishPaymentRejected(event)).
-                thenReturn(Mono.empty());
+        Mockito.when(walletRepository.findByClientId(event.clientId()))
+                .thenReturn(Mono.just(wallet));
+        Mockito.when(eventPublisherPort.publishPaymentRejected(event))
+                .thenReturn(Mono.empty());
 
         StepVerifier.create(useCase.execute(event))
                 .verifyComplete();
@@ -64,14 +66,14 @@ class ProcessPaymentCreatedUseCaseTest {
     void shouldDebitAndConfirmWhenBalanceSufficient() {
         PaymentEvent event = sampleEvent(new BigDecimal("50.00"));
         WalletEntity wallet = new WalletEntity(UUID.randomUUID(), event.clientId(), new BigDecimal("100.00"), Instant.now());
-        Mockito.when(walletRepository.findByClientId(event.clientId())).
-                thenReturn(Mono.just(wallet));
-        Mockito.when(walletRepository.save(Mockito.any())).
-                thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
-        Mockito.when(transactionRepository.save(Mockito.any())).
-                thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
-        Mockito.when(eventPublisherPort.publishPaymentConfirmed(event)).
-                thenReturn(Mono.empty());
+        Mockito.when(walletRepository.findByClientId(event.clientId()))
+                .thenReturn(Mono.just(wallet));
+        Mockito.when(walletRepository.save(Mockito.any()))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+        Mockito.when(transactionRepository.save(Mockito.any()))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+        Mockito.when(eventPublisherPort.publishPaymentConfirmed(event))
+                .thenReturn(Mono.empty());
 
         StepVerifier.create(useCase.execute(event))
                 .verifyComplete();

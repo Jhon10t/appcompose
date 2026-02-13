@@ -125,9 +125,13 @@ services:
       SPRING_R2DBC_URL: r2dbc:postgresql://postgres:5432/wallet_db
       SPRING_R2DBC_USERNAME: user
       SPRING_R2DBC_PASSWORD: password
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       kafka:
         condition: service_healthy

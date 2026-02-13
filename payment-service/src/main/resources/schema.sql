@@ -1,4 +1,4 @@
--- Tabla de transacciones (Orquestador de la SAGA)
+-- Payment transactions table
 CREATE TABLE IF NOT EXISTS payments (
     id UUID PRIMARY KEY,
     idempotency_key VARCHAR(255) UNIQUE NOT NULL,
@@ -10,5 +10,5 @@ CREATE TABLE IF NOT EXISTS payments (
     updated_at TIMESTAMP
 );
 
--- Índice para búsquedas rápidas por idempotencia (Performance)
+-- Index for fast idempotency lookups
 CREATE INDEX IF NOT EXISTS idx_payments_idempotency ON payments(idempotency_key);

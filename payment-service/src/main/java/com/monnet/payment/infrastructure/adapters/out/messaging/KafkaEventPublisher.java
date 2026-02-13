@@ -1,16 +1,23 @@
 package com.monnet.payment.infrastructure.adapters.out.messaging;
 
 import com.monnet.common.events.PaymentEvent;
+import com.monnet.payment.domain.model.Payment;
 import com.monnet.payment.domain.ports.out.EventPublisherPort;
-import com.monnet.payment.infrastructure.adapters.in.web.dto.PaymentRequest;
-import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.reactive.ReactiveKafkaProducerTemplate;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
+/**
+ * Kafka adapter for publishing payment events
+ * Translates domain Payment to PaymentEvent (Kafka message)
+ */
 @Component
 public class KafkaEventPublisher implements EventPublisherPort {
+
+    private static final Logger log = LoggerFactory.getLogger(KafkaEventPublisher.class);
 
     private final ReactiveKafkaProducerTemplate<String, PaymentEvent> producerTemplate;
     private final String paymentCreatedTopic;
@@ -24,16 +31,18 @@ public class KafkaEventPublisher implements EventPublisherPort {
     }
 
     @Override
-    public Mono<Void> publishPaymentCreated(PaymentRequest request, UUID transactionId) {
+    public Mono<Void> publishPaymentCreated(Payment payment) {
         PaymentEvent event = new PaymentEvent(
-                transactionId,
-                request.clientId(),
-                request.amount(),
-                request.currency(),
-                "PENDING",
-                request.idempotencyKey()
+                payment.getId(),
+                payment.getClientId(),
+                payment.getAmount(),
+                payment.getCurrency(),
+                payment.getStatus().toString(),
+                payment.getIdempotencyKey()
         );
 
-        return producerTemplate.send(paymentCreatedTopic, transactionId.toString(), event).then();
+        return producerTemplate.send(paymentCreatedTopic, payment.getId().toString(), event)
+                .doOnSuccess(v -> log.info("Payment event published: transactionId={}", payment.getId()))
+                .then();
     }
 }
